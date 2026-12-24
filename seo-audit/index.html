@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEO audit: three sites</title>
+<meta name="claude:search" content="A technical SEO and indexing audit of three websites: beautybytazieens.com, britbridge.org and haaniam.com. It lists four confirmed bugs with copy-paste code fixes, a secondary issues list, and a per-site scorecard table covering titles, canonicals, sitemaps, structured data and server response times. Reads like a developer handover document or a site health report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: single measured column; severity encoded as a left stripe on each finding. */
+:root{
+  --ink:#16191f; --ink-soft:#50565f; --ink-faint:#80878f;
+  --paper:#f7f6f3; --card:#ffffff; --rule:#e0ddd6;
+  --accent:#9a5b18; --accent-soft:#f0e4d6;
+  --crit:#a32b1c; --warn:#8a6414; --ok:#2f6b42;
+  --crit-bg:#fbeae7; --warn-bg:#fbf2dc; --ok-bg:#e7f2ea;
+  --code-bg:#1d2027; --code-ink:#e6e3dc;
+  --display:"Archivo",system-ui,sans-serif;
+  --body:"Source Sans 3",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ink:#e8e6e1; --ink-soft:#a8aab0; --ink-faint:#787c84;
+    --paper:#14161a; --card:#1c1f25; --rule:#2e323a;
+    --accent:#d99a52; --accent-soft:#33281c;
+    --crit:#e8796a; --warn:#d6ab4e; --ok:#6fbb8a;
+    --crit-bg:#2e1c19; --warn-bg:#2b2416; --ok-bg:#17281d;
+    --code-bg:#0f1115; --code-ink:#dcd9d2;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#e8e6e1; --ink-soft:#a8aab0; --ink-faint:#787c84;
+  --paper:#14161a; --card:#1c1f25; --rule:#2e323a;
+  --accent:#d99a52; --accent-soft:#33281c;
+  --crit:#e8796a; --warn:#d6ab4e; --ok:#6fbb8a;
+  --crit-bg:#2e1c19; --warn-bg:#2b2416; --ok-bg:#17281d;
+  --code-bg:#0f1115; --code-ink:#dcd9d2;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%}
+.wrap{max-width:860px;margin:0 auto;padding:40px 20px 80px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,5vw,40px);font-weight:700;letter-spacing:-.02em;line-height:1.15}
+h2{font-size:clamp(20px,3vw,25px);font-weight:600;letter-spacing:-.01em;margin:52px 0 6px;padding-top:22px;border-top:2px solid var(--rule)}
+h3{font-size:18px;font-weight:600;margin:0 0 4px}
+p{margin:12px 0}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.88em;background:var(--accent-soft);padding:1px 5px;border-radius:3px;overflow-wrap:break-word}
+pre{background:var(--code-bg);color:var(--code-ink);font-family:var(--mono);font-size:13.5px;line-height:1.55;padding:16px 18px;border-radius:7px;overflow-x:auto;margin:14px 0}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+.lede{font-size:19px;color:var(--ink-soft);margin:14px 0 0;max-width:62ch}
+.meta{font-family:var(--mono);font-size:12.5px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.09em;margin:0 0 10px}
+.doms{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0;list-style:none}
+.doms li{font-family:var(--mono);font-size:13px;background:var(--card);border:1px solid var(--rule);border-radius:5px;padding:5px 11px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:30px 0 0}
+.tile{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:15px 16px}
+.tile .n{font-family:var(--display);font-size:33px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.tile .l{font-size:13.5px;color:var(--ink-soft);margin-top:6px;line-height:1.35}
+.tile.c .n{color:var(--crit)} .tile.w .n{color:var(--warn)} .tile.g .n{color:var(--ok)}
+.find{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--rule);border-radius:0 8px 8px 0;padding:18px 20px;margin:18px 0}
+.find.c{border-left-color:var(--crit)} .find.w{border-left-color:var(--warn)}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;padding:3px 8px;border-radius:4px;margin-bottom:9px}
+.tag.c{background:var(--crit-bg);color:var(--crit)} .tag.w{background:var(--warn-bg);color:var(--warn)} .tag.g{background:var(--ok-bg);color:var(--ok)}
+.dom{font-family:var(--mono);font-size:12.5px;color:var(--ink-faint);margin-left:8px;letter-spacing:0;text-transform:none}
+.fix{font-size:15.5px;background:var(--accent-soft);border-radius:6px;padding:11px 14px;margin:14px 0 0}
+.fix b{font-family:var(--display);font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:3px}
+.scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--rule);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--card);min-width:540px}
+th,td{text-align:left;padding:9px 13px;border-bottom:1px solid var(--rule)}
+th{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.03em;color:var(--ink-soft);background:var(--paper)}
+td:first-child{color:var(--ink-soft)}
+tr:last-child td{border-bottom:none}
+.y{color:var(--ok);font-weight:600} .n{color:var(--crit);font-weight:600} .m{color:var(--warn);font-weight:600}
+ul.pl{padding-left:20px;margin:10px 0} ul.pl li{margin:6px 0}
+.note{border:1px dashed var(--rule);border-radius:8px;padding:16px 18px;margin:18px 0;background:var(--card)}
+.note p:first-child{margin-top:0} .note p:last-child{margin-bottom:0}
+footer{margin-top:54px;padding-top:20px;border-top:2px solid var(--rule);font-size:14px;color:var(--ink-faint)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<p class="meta">Technical SEO &amp; indexing audit · 24 December 2026</p>
+<h1>Three sites, four bugs, one blind spot</h1>
+<p class="lede">All three domains are live on HTTPS with correct www redirects, valid robots.txt and working sitemaps. The foundations are sound. What follows is what is actually broken.</p>
+<ul class="doms">
+  <li>beautybytazieens.com</li>
+  <li>britbridge.org</li>
+  <li>haaniam.com</li>
+</ul>
+
+<div class="tiles">
+  <div class="tile c"><div class="n">4</div><div class="l">confirmed bugs needing code changes</div></div>
+  <div class="tile w"><div class="n">6</div><div class="l">secondary issues worth fixing</div></div>
+  <div class="tile c"><div class="n">0</div><div class="l">of 3 sites verified in Search Console</div></div>
+  <div class="tile g"><div class="n">3</div><div class="l">of 3 serve full server-rendered HTML</div></div>
+</div>
+
+<h2>Critical findings</h2>
+
+<div class="find c">
+  <span class="tag c">Soft 404</span><span class="dom">beautybytazieens.com</span>
+  <h3>Every invalid URL returns the homepage with HTTP 200</h3>
+  <pre><code>GET /this-page-does-not-exist-xyz123  →  HTTP 200, byte-identical to homepage
+GET /random-fake-url-987              →  HTTP 200, byte-identical to homepage
+GET /sitemap_index.xml                →  HTTP 200, serves homepage HTML</code></pre>
+  <p>A catch-all route serves the homepage for every unmatched path instead of returning 404. Google classifies this as a <em>soft 404</em>. Any mistyped or scraped link becomes an infinitely crawlable duplicate of the homepage, wasting crawl budget.</p>
+  <p><strong>Mitigating factor:</strong> those pages emit <code>&lt;link rel="canonical" href="https://beautybytazieens.com/"&gt;</code>, so Google will most likely consolidate rather than index duplicates. Fix it properly regardless.</p>
+  <div class="fix"><b>Fix — Cloudflare Pages</b>Delete any SPA catch-all from <code>_redirects</code> and add a <code>404.html</code> at the project root. Pages serves that file with a real 404 status automatically.</div>
+  <pre><code># _redirects — DELETE this line if it exists
+/*    /index.html   200</code></pre>
+  <div class="fix"><b>Fix — if served by a Worker instead</b>Pass the asset 404 through rather than rewriting it to the index.</div>
+  <pre><code>export default {
+  async fetch(request, env) {
+    const res = await env.ASSETS.fetch(request);
+    if (res.status !== 404) return res;
+    const page = await env.ASSETS.fetch(new URL('/404.html', request.url));
+    return new Response(page.body, {
+      status: 404,
+      headers: { 'content-type': 'text/html; charset=utf-8' }
+    });
+  }
+};</code></pre>
+</div>
+
+<div class="find c">
+  <span class="tag c">Broken schema</span><span class="dom">haaniam.com</span>
+  <h3>Raw PHP is leaking into your structured data</h3>
+  <p>The second JSON-LD block on every page is corrupt. Where the <code>@context</code> key should be, the server has emitted compiled Blade source:</p>
+  <pre><code>{"\u003C?php $__contextArgs = [];
+if (context()-\u003Ehas($__contextArgs[0])) :
+if (isset($value)) { $__contextPrevious[] = $value; }
+$value = context()-\u003Eget($__contextArgs[0]); ?\u003E":"https://schema.org",
+ "@type":"WebSite","name":"Haaniam","url":"https://www.haaniam.com"}</code></pre>
+  <p>Laravel Blade is parsing the literal <code>@context</code> in your template as a Blade directive. The resulting JSON has no <code>@context</code> key, so Google discards the <code>WebSite</code> schema entirely and you forfeit any sitelinks search box. Your separate <code>Organization</code> block is unaffected and valid.</p>
+  <p>It also publishes server-side framework internals in public HTML, which is worth closing on its own merits.</p>
+  <div class="fix"><b>Fix</b>Wrap the block in <code>@verbatim</code>, or escape the directive as <code>@@context</code>.</div>
+  <pre><code>@verbatim
+&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Haaniam",
+  "url": "https://www.haaniam.com",
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://www.haaniam.com/search?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+&lt;/script&gt;
+@endverbatim</code></pre>
+</div>
+
+<div class="find c">
+  <span class="tag c">Content conflict</span><span class="dom">haaniam.com</span>
+  <h3>The site cannot decide which country it serves</h3>
+  <div class="scroll"><table>
+    <tr><th>Page</th><th>Market it claims</th></tr>
+    <tr><td>Homepage</td><td>United States</td></tr>
+    <tr><td>/categories, /cities, /helplines</td><td>United States</td></tr>
+    <tr><td><strong>/about</strong></td><td class="n">Pakistan, AJK and Gilgit-Baltistan</td></tr>
+    <tr><td>/contact</td><td class="m">Regional offices in Islamabad</td></tr>
+  </table></div>
+  <p>The 211 listings are US businesses pulled from OpenStreetMap (Houston, Chicago, Hoboken), while About and Contact describe a Pakistani company. Search engines read this contradiction as a low-trust templated directory, which is exactly the profile that gets filtered out of results.</p>
+  <div class="fix"><b>Fix</b>Decide which market the site serves, then make every page agree. This is a content decision before it is a code one, so nobody can make it for you.</div>
+</div>
+
+<div class="find c">
+  <span class="tag c">Canonical mismatch</span><span class="dom">haaniam.com</span>
+  <h3><code>/directory</code> points its canonical at a different URL</h3>
+  <p><code>/directory</code> returns HTTP 200 and is linked from your navigation, but declares <code>canonical: https://www.haaniam.com/search</code>. Neither URL appears in your sitemap. Two live URLs for one page, and the one you link to is the one you disown.</p>
+  <div class="fix"><b>Fix</b>Pick <code>/search</code> as canonical and redirect the other permanently.</div>
+  <pre><code>// routes/web.php
+Route::redirect('/directory', '/search', 301);</code></pre>
+</div>
+
+<h2>Secondary issues</h2>
+
+<div class="find w">
+  <span class="tag w">Duplicate metadata</span><span class="dom">haaniam.com</span>
+  <h3>Three pages share one meta description</h3>
+  <p><code>/categories</code>, <code>/cities</code> and <code>/directory</code> all emit the identical string: <em>“Find trusted local service providers, electricians, plumbers, repair specialists, and products across United States.”</em></p>
+  <div class="fix"><b>Fix</b>Write one per page, each naming what is actually on it — the number of categories, the number of cities, the search function.</div>
+</div>
+
+<div class="find w">
+  <span class="tag w">Missing hreflang</span><span class="dom">haaniam.com</span>
+  <h3>Bilingual site with no language annotations</h3>
+  <p>The site serves <code>/lang/en</code> and <code>/lang/es</code> and loads the Noto Nastaliq Urdu webfont, yet publishes zero <code>hreflang</code> tags. Google cannot connect the language variants, so they compete with each other instead of consolidating.</p>
+  <pre><code>&lt;link rel="alternate" hreflang="en" href="https://www.haaniam.com/lang/en"&gt;
+&lt;link rel="alternate" hreflang="es" href="https://www.haaniam.com/lang/es"&gt;
+&lt;link rel="alternate" hreflang="x-default" href="https://www.haaniam.com/"&gt;</code></pre>
+</div>
+
+<div class="find w">
+  <span class="tag w">Slow origin</span><span class="dom">haaniam.com</span>
+  <h3>Time to first byte is 1.15s</h3>
+  <p>Measured against 0.31s for beautybytazieens.com and 0.40s for britbridge.org. Google treats anything above 800ms as poor. Your other two sites are cached at Cloudflare's edge; haaniam hits a LiteSpeed origin on every request.</p>
+  <div class="fix"><b>Fix</b>Put the listing, category and city pages behind a Cloudflare cache rule. They are generated from static OpenStreetMap data and change rarely.</div>
+</div>
+
+<div class="find w">
+  <span class="tag w">Social preview</span><span class="dom">haaniam.com</span>
+  <h3>A 25KB logo is being used as the share image</h3>
+  <p><code>og:image</code> points at <code>/images/logo.png</code> and <code>twitter:card</code> is set to <code>summary</code>, so shared links render as a small square thumbnail rather than a banner.</p>
+  <pre><code>&lt;meta name="twitter:card" content="summary_large_image"&gt;
+&lt;meta property="og:image" content="https://www.haaniam.com/images/og-cover.jpg"&gt;
+&lt;meta property="og:image:width" content="1200"&gt;
+&lt;meta property="og:image:height" content="630"&gt;</code></pre>
+</div>
+
+<div class="find w">
+  <span class="tag w">Alt text</span><span class="dom">britbridge.org</span>
+  <h3>Two hero images have no alt attribute</h3>
+  <p>Both are Unsplash photographs used as content imagery. The other images flagged as “missing alt” carry <code>alt=""</code> on decorative logo emblems, which is correct markup and needs no change.</p>
+</div>
+
+<div class="find w">
+  <span class="tag w">Meta length</span><span class="dom">beautybytazieens.com</span>
+  <h3>Meta description runs to 282 characters</h3>
+  <p>Google truncates around 160. Everything after “…microblading, party makeup” is invisible in results.</p>
+  <div class="fix"><b>Suggested replacement (139 characters)</b>Luxury beauty salon in DHA Phase 2, Islamabad. Keratin, HydraFacials, nails and bridal makeup. Rated 5.0 on Google. Open daily 11am–9:30pm.</div>
+</div>
+
+<h2>Indexing: not verifiable from here</h2>
+
+<div class="note">
+  <p>I ran <code>site:</code> queries against all three domains. <strong>The search tool silently ignored the operator</strong> and returned results from unrelated domains — beautylish.com for one query, the UK Charity Commission register for another. Brand-name searches for “Beauty by Tazieen's” and “BritBridge Aura” also returned nothing.</p>
+  <p><strong>None of that is evidence your sites are missing from Google.</strong> The tool is US-only and is not Google. Treat the indexing question as open.</p>
+</div>
+
+<p>What the HTML does confirm, and what matters more:</p>
+
+<p><strong>None of the three sites carries a Google Search Console verification tag, and none has Google Analytics or GTM installed.</strong> britbridge.org has Microsoft Clarity and nothing else.</p>
+
+<p>So there is currently no way for anyone to see real index coverage, impressions or crawl errors on any of these properties. Everything else on this page is secondary to closing that gap.</p>
+
+<ul class="pl">
+  <li>Verify all three in Search Console. Use the DNS TXT method — all three domains are already on Cloudflare, so it is one record each and it covers both www and apex at once.</li>
+  <li>Submit each <code>sitemap.xml</code>.</li>
+  <li>Read <strong>Pages → Why pages aren't indexed</strong>. For haaniam.com specifically, watch for <em>Duplicate without user-selected canonical</em> and <em>Crawled – currently not indexed</em>, which is the usual pattern for OpenStreetMap-derived listings.</li>
+</ul>
+
+<h2>Scorecard</h2>
+
+<div class="scroll"><table>
+<tr><th></th><th>beautybytazieens</th><th>britbridge.org</th><th>haaniam.com</th></tr>
+<tr><td>Site type</td><td>1 page</td><td>1 page (CF Worker)</td><td>301 URLs (Laravel)</td></tr>
+<tr><td>HTTPS + www 301</td><td class="y">Pass</td><td class="y">Pass</td><td class="y">Pass</td></tr>
+<tr><td>robots.txt</td><td class="y">Pass</td><td class="y">Pass</td><td class="y">Pass</td></tr>
+<tr><td>sitemap.xml</td><td class="y">1 URL</td><td class="y">1 URL</td><td class="y">301 URLs</td></tr>
+<tr><td>Title tag</td><td class="y">67 ch</td><td class="m">77 ch</td><td class="y">59 ch</td></tr>
+<tr><td>Meta description</td><td class="m">282 ch</td><td class="y">207 ch</td><td class="y">100 ch</td></tr>
+<tr><td>Single H1</td><td class="y">Pass</td><td class="y">Pass</td><td class="y">Pass</td></tr>
+<tr><td>Canonical</td><td class="y">Pass</td><td class="y">Pass</td><td class="n">Mismatch</td></tr>
+<tr><td>Open Graph</td><td class="y">Pass</td><td class="y">Full + Twitter</td><td class="m">Logo as image</td></tr>
+<tr><td>Structured data</td><td class="y">BeautySalon</td><td class="y">WebSite + Org</td><td class="n">WebSite broken</td></tr>
+<tr><td>Server-rendered</td><td class="y">1,356 words</td><td class="y">4,292 words</td><td class="y">1,292 words</td></tr>
+<tr><td>404 handling</td><td class="n">Soft 404</td><td class="y">Real 404</td><td class="y">Real 404</td></tr>
+<tr><td>TTFB</td><td class="y">0.31s</td><td class="y">0.40s</td><td class="m">1.15s</td></tr>
+<tr><td>Search Console</td><td class="n">Absent</td><td class="n">Absent</td><td class="n">Absent</td></tr>
+</table></div>
+
+<p>Worth stating plainly: all three sites serve their full content in raw HTML. There is no JavaScript-rendering problem anywhere, which is the single most common thing that kills sites built this way. britbridge.org in particular has genuinely strong markup — complete Open Graph and Twitter cards, a three-node schema graph, 4,292 words server-rendered, and a real 404 page.</p>
+
+<h2>Scope and limits</h2>
+<ul class="pl">
+  <li>haaniam.com was audited across sampled sub-pages, since it is the only multi-page site. The other two are single-page, so every link on them is an in-page anchor and there was nothing further to crawl.</li>
+  <li><strong>HTTP to HTTPS redirects were not tested.</strong> The audit ran through a proxy that permits port 443 only, so plain-HTTP behaviour is unverified on all three. britbridge.org and haaniam.com send HSTS headers, which covers them. beautybytazieens.com sends no HSTS header and should be checked by hand.</li>
+  <li>Core Web Vitals field data was not available. TTFB figures are single server-timed measurements, not Chrome UX Report data.</li>
+</ul>
+
+<footer>Audit performed 24 December 2026 against the live sites. Figures are from direct HTTP requests and HTML parsing, not third-party SEO tooling.</footer>
+
+</div>
+</body>
+</html>
